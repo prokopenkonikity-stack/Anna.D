@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>УЛЬТРА ВАЖНЫЙ ВОПРОС</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(#ffdde8, #ffc2d1);
+    text-align: center;
+}
+
+.shake {
+    animation: shake 0.3s;
+}
+
+@keyframes shake {
+    0% { transform: translate(5px, 5px); }
+    25% { transform: translate(-5px, 5px); }
+    50% { transform: translate(5px, -5px); }
+    75% { transform: translate(-5px, -5px); }
+    100% { transform: translate(0, 0); }
+}
+
+#score {
+    position: fixed;
+    top: 10px;
+    width: 100%;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.heart {
+    position: absolute;
+    font-size: 42px;
+    cursor: pointer;
+}
+
+#final {
+    position: fixed;
+    inset: 0;
+    background: #ffe6f0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 24px;
+    max-width: 90%;
+    margin-bottom: 50px; /* ← вот отступ */
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+button {
+    padding: 18px 30px;
+    font-size: 22px;
+    border-radius: 14px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#yes { background: #4CAF50; color: white; transition: 0.2s; }
+#no { background: #ff4d4d; color: white; position: relative; }
+</style>
+</head>
+
+<body>
+
+<div id="score">Собери любовь: 0 / 10</div>
+
+<div id="final">
+    <h1 id="question">ФИНАЛЬНЫЙ БОСС ВОПРОС 🔥<br>Пойдёшь со мной на свидание?</h1>
+
+    <div class="buttons">
+        <button id="yes" onclick="win()">ДА</button>
+        <button id="no" onclick="no()">НЕТ</button>
+    </div>
+</div>
+
+<script>
+let score = 0;
+let yesSize = 1;
+let step = 0;
+
+const memes = [
+"НЕТ не найдено 💀",
+"Система отклонила отказ",
+"Попробуй быть счастливой",
+"ДА выглядит вкуснее",
+"Кнопка нет под следствием",
+"Алгоритмы за ДА",
+"Ты уже почти согласилась",
+"Сопротивление бесполезно",
+"Судьба подписала контракт",
+"Отказ невозможен",
+"Ты играешь против системы",
+"ДА = секретная концовка",
+"Разработчик рекомендует ДА",
+"Это канон вселенной",
+"Прими лор 😌"
+];
+
+function shakeScreen() {
+    document.body.classList.add("shake");
+    setTimeout(() => document.body.classList.remove("shake"), 300);
+}
+
+function spawnHeart() {
+    if (score >= 10) return;
+
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "🔥";
+    heart.style.left = Math.random() * 90 + "vw";
+    heart.style.top = "-50px";
+
+    document.body.appendChild(heart);
+
+    let fall = setInterval(() => {
+        heart.style.top = heart.offsetTop + 4 + "px";
+        if (heart.offsetTop > window.innerHeight) {
+            heart.remove();
+            clearInterval(fall);
+        }
+    }, 16);
+
+    heart.onclick = () => {
+        heart.remove();
+        clearInterval(fall);
+        score++;
+        document.getElementById("score").innerText = `Собери любовь: ${score} / 10`;
+        shakeScreen();
+
+        if (score >= 10) showFinal();
+    };
+}
+
+function showFinal() {
+    document.getElementById("final").style.display = "flex";
+}
+
+function win() {
+    document.body.innerHTML = `
+    <h1 style="margin-top:40vh">
+    ПОБЕДА 😁🙌🏅<br>
+    ЛУЧШАЯ КОНЦОВКА ОТКРЫТА
+    </h1>`;
+}
+
+function no() {
+    shakeScreen();
+
+    if (step < memes.length) {
+        document.getElementById("question").innerText = memes[step];
+        step++;
+    }
+
+    yesSize += 0.3;
+    document.getElementById("yes").style.transform = `scale(${yesSize})`;
+
+    const noBtn = document.getElementById("no");
+    noBtn.style.position = "absolute";
+    noBtn.style.left = Math.random() * 70 + "%";
+    noBtn.style.top = Math.random() * 70 + "%";
+}
+
+setInterval(spawnHeart, 700);
+</script>
+
+</body>
+</html>
